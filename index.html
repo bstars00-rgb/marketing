@@ -1,0 +1,1140 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>OhMyHotel Global Marketing Weekly Report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Pretendard:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<style>
+/* ========== Base ========== */
+:root {
+  --bg: #0b0d12;
+  --bg-soft: #11141b;
+  --bg-card: #151924;
+  --bg-elev: #1b2030;
+  --border: #252c3d;
+  --border-soft: #1d2434;
+  --text: #e7ebf5;
+  --text-mute: #8b93a7;
+  --text-dim: #5a6378;
+  --accent: #ff6b1a;
+  --accent-soft: #ff8a47;
+  --accent-dim: rgba(255,107,26,0.12);
+  --green: #3ddc97;
+  --red: #ff5a6b;
+  --blue: #4aa3ff;
+  --yellow: #ffc83d;
+  --purple: #b47cff;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { background: var(--bg); color: var(--text); font-family: 'Pretendard', -apple-system, sans-serif; font-size: 14px; line-height: 1.55; -webkit-font-smoothing: antialiased; }
+body { min-height: 100vh; background-image:
+  radial-gradient(at 8% 0%, rgba(255,107,26,0.06) 0px, transparent 50%),
+  radial-gradient(at 95% 10%, rgba(74,163,255,0.04) 0px, transparent 50%);
+  background-attachment: fixed;
+}
+
+/* ========== Header ========== */
+.topbar { position: sticky; top: 0; z-index: 100; background: rgba(11,13,18,0.85); backdrop-filter: blur(14px); border-bottom: 1px solid var(--border); }
+.topbar-inner { max-width: 1440px; margin: 0 auto; padding: 14px 28px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+.brand { display: flex; align-items: center; gap: 12px; }
+.brand-logo { width: 32px; height: 32px; border-radius: 8px; background: linear-gradient(135deg, #ff6b1a 0%, #ff3d5a 100%); display: flex; align-items: center; justify-content: center; font-weight: 800; color: #fff; font-size: 14px; }
+.brand-title { font-size: 15px; font-weight: 700; letter-spacing: -0.01em; }
+.brand-sub { font-size: 11px; color: var(--text-mute); font-weight: 500; }
+.nav-chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.chip { padding: 6px 12px; background: var(--bg-elev); border: 1px solid var(--border); border-radius: 7px; font-size: 12px; color: var(--text-mute); cursor: pointer; transition: all 0.15s; font-weight: 500; white-space: nowrap; }
+.chip:hover { color: var(--text); border-color: var(--accent); }
+.chip.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+.top-actions { display: flex; gap: 8px; align-items: center; }
+.btn { padding: 8px 14px; border-radius: 7px; border: 1px solid var(--border); background: var(--bg-elev); color: var(--text); font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.15s; display: inline-flex; align-items: center; gap: 6px; font-family: inherit; text-decoration: none; }
+.btn:hover { border-color: var(--accent); }
+.btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn-primary:hover { background: var(--accent-soft); border-color: var(--accent-soft); }
+.btn-ghost { background: transparent; }
+
+/* ========== Hero ========== */
+.hero { max-width: 1440px; margin: 0 auto; padding: 40px 28px 24px; }
+.hero-title { font-size: 32px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.15; margin-bottom: 8px; }
+.hero-title .accent { color: var(--accent); }
+.hero-meta { display: flex; align-items: center; gap: 14px; font-size: 13px; color: var(--text-mute); flex-wrap: wrap; }
+.hero-meta .dot { width: 4px; height: 4px; background: var(--text-dim); border-radius: 50%; }
+.hero-badge { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; background: var(--accent-dim); color: var(--accent); border-radius: 6px; font-size: 11px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; margin-bottom: 12px; }
+
+/* ========== Data Status Banner ========== */
+.status-banner { max-width: 1440px; margin: 0 auto 28px; padding: 0 28px; }
+.status-box { border: 1px solid var(--border); border-radius: 12px; padding: 14px 20px; background: var(--bg-card); display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.status-box.loading { border-color: var(--blue); background: linear-gradient(90deg, rgba(74,163,255,0.08), var(--bg-card)); }
+.status-box.error { border-color: var(--red); background: linear-gradient(90deg, rgba(255,90,107,0.08), var(--bg-card)); }
+.status-box.ok { border-color: var(--green); }
+.status-info { display: flex; align-items: center; gap: 12px; }
+.status-icon { width: 36px; height: 36px; border-radius: 8px; background: var(--bg-elev); display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
+.status-text h4 { font-size: 13px; font-weight: 700; margin-bottom: 2px; }
+.status-text p { font-size: 11.5px; color: var(--text-mute); }
+.file-badges { display: flex; gap: 6px; flex-wrap: wrap; }
+.file-badge { font-size: 10.5px; font-family: 'JetBrains Mono', monospace; padding: 3px 8px; border-radius: 5px; background: var(--bg-elev); border: 1px solid var(--border-soft); color: var(--text-mute); font-weight: 600; }
+.file-badge.ok { border-color: var(--green); color: var(--green); }
+.file-badge.miss { border-color: var(--red); color: var(--red); opacity: 0.8; }
+
+/* ========== Sections ========== */
+.section { max-width: 1440px; margin: 0 auto 32px; padding: 0 28px; }
+.section-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 14px; gap: 16px; flex-wrap: wrap; }
+.section-title { font-size: 11px; font-weight: 800; color: var(--text-mute); letter-spacing: 0.12em; text-transform: uppercase; display: flex; align-items: center; gap: 10px; }
+.section-num { color: var(--accent); font-family: 'JetBrains Mono', monospace; }
+.section-sub { font-size: 12px; color: var(--text-dim); }
+
+/* ========== KPI Grid ========== */
+.kpi-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; }
+.kpi-card { background: var(--bg-card); border: 1px solid var(--border-soft); border-radius: 12px; padding: 18px 20px; position: relative; overflow: hidden; transition: all 0.2s; }
+.kpi-card:hover { border-color: var(--border); transform: translateY(-1px); }
+.kpi-card::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--accent); opacity: 0.7; }
+.kpi-card.kpi-blue::before { background: var(--blue); }
+.kpi-card.kpi-green::before { background: var(--green); }
+.kpi-card.kpi-yellow::before { background: var(--yellow); }
+.kpi-card.kpi-purple::before { background: var(--purple); }
+.kpi-label { font-size: 11px; color: var(--text-mute); font-weight: 600; margin-bottom: 8px; letter-spacing: 0.03em; display: flex; align-items: center; justify-content: space-between; }
+.kpi-label .tag { font-size: 9px; padding: 2px 6px; background: var(--bg-elev); border-radius: 4px; color: var(--text-dim); font-weight: 700; letter-spacing: 0.05em; }
+.kpi-value { font-size: 26px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; margin-bottom: 6px; font-family: 'JetBrains Mono', monospace; }
+.kpi-meta { font-size: 12px; color: var(--text-mute); display: flex; align-items: center; gap: 6px; }
+.delta { font-size: 12px; font-weight: 700; padding: 1px 6px; border-radius: 4px; font-family: 'JetBrains Mono', monospace; }
+.delta.up { background: rgba(61,220,151,0.12); color: var(--green); }
+.delta.down { background: rgba(255,90,107,0.12); color: var(--red); }
+.delta.flat { background: var(--bg-elev); color: var(--text-mute); }
+
+/* ========== Table ========== */
+.card { background: var(--bg-card); border: 1px solid var(--border-soft); border-radius: 12px; overflow: hidden; }
+.card-head { padding: 14px 18px; border-bottom: 1px solid var(--border-soft); display: flex; align-items: center; justify-content: space-between; }
+.card-title { font-size: 13px; font-weight: 700; }
+.card-body { padding: 18px; }
+.card-body.no-pad { padding: 0; }
+
+table.dtable { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+table.dtable th { background: var(--bg-elev); padding: 10px 14px; text-align: left; font-weight: 700; font-size: 11px; color: var(--text-mute); letter-spacing: 0.04em; text-transform: uppercase; border-bottom: 1px solid var(--border); white-space: nowrap; }
+table.dtable td { padding: 11px 14px; border-bottom: 1px solid var(--border-soft); }
+table.dtable tr:last-child td { border-bottom: none; }
+table.dtable tr:hover td { background: var(--bg-elev); }
+table.dtable td.num { font-family: 'JetBrains Mono', monospace; text-align: right; font-size: 12px; }
+table.dtable td.rank { color: var(--text-dim); font-weight: 700; width: 34px; text-align: center; }
+table.dtable .ch-name { font-weight: 600; }
+
+/* ========== Two Col ========== */
+.split-2 { display: grid; grid-template-columns: 1.4fr 1fr; gap: 16px; }
+.split-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+
+/* ========== Campaign Cards ========== */
+.camp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
+.camp-card { background: var(--bg-card); border: 1px solid var(--border-soft); border-radius: 12px; padding: 16px; transition: all 0.15s; }
+.camp-card:hover { border-color: var(--border); }
+.camp-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.camp-name { font-size: 13px; font-weight: 700; }
+.status-pill { font-size: 10px; font-weight: 700; padding: 3px 8px; border-radius: 20px; letter-spacing: 0.04em; text-transform: uppercase; }
+.status-live { background: rgba(61,220,151,0.15); color: var(--green); }
+.status-plan { background: rgba(74,163,255,0.15); color: var(--blue); }
+.status-paused { background: rgba(255,200,61,0.15); color: var(--yellow); }
+.status-ended { background: var(--bg-elev); color: var(--text-mute); }
+.camp-body { font-size: 11px; color: var(--text-mute); margin-bottom: 12px; line-height: 1.5; }
+.camp-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding-top: 10px; border-top: 1px solid var(--border-soft); }
+.cs-label { font-size: 9.5px; color: var(--text-dim); font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; }
+.cs-value { font-size: 14px; font-weight: 700; font-family: 'JetBrains Mono', monospace; margin-top: 2px; }
+
+/* ========== AI Sections ========== */
+.ai-block { background: linear-gradient(135deg, rgba(255,107,26,0.04) 0%, rgba(74,163,255,0.03) 100%); border: 1px solid var(--border); border-radius: 14px; padding: 20px 22px; position: relative; }
+.ai-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; gap: 12px; flex-wrap: wrap; }
+.ai-title { font-size: 13px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+.ai-icon { width: 22px; height: 22px; border-radius: 6px; background: linear-gradient(135deg, #ff6b1a, #b47cff); display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 800; color: #fff; }
+.ai-actions { display: flex; gap: 6px; align-items: center; }
+.ai-stamp { font-size: 10.5px; color: var(--text-dim); font-family: 'JetBrains Mono', monospace; }
+.ai-content { font-size: 13.5px; line-height: 1.75; color: var(--text); }
+.ai-content h4 { font-size: 13px; font-weight: 700; margin: 14px 0 6px; color: var(--text); }
+.ai-content h4:first-child { margin-top: 0; }
+.ai-content strong { color: var(--accent-soft); }
+.ai-content ul { margin: 4px 0 10px 0; padding-left: 18px; }
+.ai-content li { margin-bottom: 4px; }
+.ai-content p { margin-bottom: 8px; }
+.ai-placeholder { color: var(--text-dim); font-style: italic; padding: 14px 0; font-size: 12.5px; }
+
+/* ========== Insight Grid (posts) ========== */
+.post-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.post-col h4 { font-size: 11px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 8px; padding: 8px 10px; border-radius: 6px; display: inline-block; }
+.post-col.win h4 { background: rgba(61,220,151,0.12); color: var(--green); }
+.post-col.loss h4 { background: rgba(255,90,107,0.12); color: var(--red); }
+.post-item { background: var(--bg-card); border: 1px solid var(--border-soft); border-radius: 10px; padding: 12px 14px; margin-bottom: 8px; font-size: 12px; }
+.post-item .pm { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; gap: 8px; }
+.post-item .pt { font-weight: 600; font-size: 12.5px; }
+.post-item .pp { font-size: 11px; color: var(--text-mute); line-height: 1.5; }
+.post-item .pv { font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 700; white-space: nowrap; }
+.post-item .pv.win { color: var(--green); }
+.post-item .pv.loss { color: var(--red); }
+
+/* ========== Issues ========== */
+.issue-row { padding: 12px 16px; border-bottom: 1px solid var(--border-soft); display: grid; grid-template-columns: 90px 1fr 100px 80px; gap: 12px; align-items: center; font-size: 12.5px; }
+.issue-row:last-child { border-bottom: none; }
+.issue-row .t { font-size: 10px; font-weight: 700; padding: 3px 7px; border-radius: 5px; text-align: center; letter-spacing: 0.04em; text-transform: uppercase; }
+.t-urgent { background: rgba(255,90,107,0.15); color: var(--red); }
+.t-normal { background: rgba(74,163,255,0.15); color: var(--blue); }
+.t-low { background: var(--bg-elev); color: var(--text-mute); }
+.empty-state { padding: 30px; text-align: center; color: var(--text-dim); font-size: 12.5px; }
+
+/* ========== Chart containers ========== */
+.chart-wrap { position: relative; height: 260px; padding: 8px 4px; }
+
+/* ========== Footer ========== */
+.footer { max-width: 1440px; margin: 40px auto 20px; padding: 24px 28px; border-top: 1px solid var(--border-soft); font-size: 11px; color: var(--text-dim); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+.footer-badge { padding: 4px 10px; background: var(--bg-elev); border: 1px solid var(--border-soft); border-radius: 5px; font-family: 'JetBrains Mono', monospace; font-size: 10px; }
+
+/* ========== Modal ========== */
+.modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.7); backdrop-filter: blur(4px); z-index: 1000; align-items: center; justify-content: center; padding: 20px; }
+.modal-backdrop.open { display: flex; }
+.modal { background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; max-width: 720px; width: 100%; max-height: 90vh; overflow-y: auto; }
+.modal-head { padding: 16px 20px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; position: sticky; top:0; background: var(--bg-card); z-index:1; }
+.modal-body { padding: 20px; font-size: 13px; line-height: 1.7; }
+.modal-body h4 { font-weight: 700; margin: 12px 0 6px; font-size: 13px; color: var(--accent-soft); }
+.modal-body code { font-family: 'JetBrains Mono', monospace; background: var(--bg-elev); padding: 2px 6px; border-radius: 4px; font-size: 11.5px; color: var(--accent-soft); }
+.modal-body pre { background: var(--bg); padding: 12px; border-radius: 8px; overflow-x: auto; font-size: 11px; line-height: 1.5; margin: 8px 0; border: 1px solid var(--border-soft); }
+.modal-body ol, .modal-body ul { margin: 8px 0 8px 22px; }
+.modal-body ol li, .modal-body ul li { margin-bottom: 4px; }
+
+/* ========== Language toggle ========== */
+.lang-toggle { display: flex; background: var(--bg-elev); border: 1px solid var(--border); border-radius: 7px; padding: 2px; }
+.lang-toggle button { background: transparent; border: none; padding: 4px 10px; font-size: 11px; color: var(--text-mute); cursor: pointer; border-radius: 5px; font-weight: 700; font-family: inherit; }
+.lang-toggle button.active { background: var(--accent); color: #fff; }
+
+/* ========== Spinner ========== */
+.spin { width: 12px; height: 12px; border: 2px solid rgba(255,255,255,0.2); border-top-color: var(--accent); border-radius: 50%; display: inline-block; animation: spin 0.7s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.sr { position: absolute; left: -10000px; }
+
+/* ========== Responsive ========== */
+@media (max-width: 1100px) {
+  .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+  .split-2, .split-3 { grid-template-columns: 1fr; }
+  .post-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 700px) {
+  .hero-title { font-size: 24px; }
+  .kpi-grid { grid-template-columns: 1fr; }
+  .issue-row { grid-template-columns: 1fr; gap: 4px; }
+  .nav-chips { display: none; }
+  .topbar-inner { flex-wrap: wrap; }
+}
+</style>
+</head>
+
+<body>
+
+<!-- ========== TOPBAR ========== -->
+<div class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="brand-logo">M</div>
+      <div>
+        <div class="brand-title">OhMyHotel Global Marketing</div>
+        <div class="brand-sub">Weekly Report · Allen & Noelle Team</div>
+      </div>
+    </div>
+    <div class="nav-chips">
+      <div class="chip active" onclick="scrollTo0(event,'kpi')">① 주간 실적</div>
+      <div class="chip" onclick="scrollTo0(event,'revenue')">② 매출 기여</div>
+      <div class="chip" onclick="scrollTo0(event,'channel')">③ 채널</div>
+      <div class="chip" onclick="scrollTo0(event,'campaign')">④ 캠페인</div>
+      <div class="chip" onclick="scrollTo0(event,'content')">⑤ 콘텐츠</div>
+      <div class="chip" onclick="scrollTo0(event,'osp')">⑥ OSP 호텔</div>
+      <div class="chip" onclick="scrollTo0(event,'brief')">⑦ AI Brief</div>
+    </div>
+    <div class="top-actions">
+      <div class="lang-toggle">
+        <button class="active" data-lang="KR">KR</button>
+        <button data-lang="EN">EN</button>
+      </div>
+      <button class="btn btn-ghost" onclick="openHelp()">📖 가이드</button>
+      <button class="btn btn-primary" onclick="reloadData()" id="reloadBtn">🔄 새로고침</button>
+    </div>
+  </div>
+</div>
+
+<!-- ========== HERO ========== -->
+<div class="hero">
+  <div class="hero-badge">📊 WEEKLY MARKETING REPORT</div>
+  <h1 class="hero-title"><span class="accent">마케팅팀</span> 주간 보고서 · <span id="periodLabel">—</span></h1>
+  <div class="hero-meta">
+    <span>생성일: <span id="genDate">—</span></span>
+    <span class="dot"></span>
+    <span>DATA BASIS: 이번 주 · WoW = 동일 기간 전주</span>
+    <span class="dot"></span>
+    <span>CEO OKR 정렬: 매출 기여 중심</span>
+    <span class="dot"></span>
+    <span>Team: Allen (KR) · Noelle (VN)</span>
+  </div>
+</div>
+
+<!-- ========== DATA STATUS ========== -->
+<div class="status-banner">
+  <div class="status-box loading" id="statusBox">
+    <div class="status-info">
+      <div class="status-icon" id="statusIcon">⏳</div>
+      <div class="status-text">
+        <h4 id="statusTitle">데이터 불러오는 중...</h4>
+        <p id="statusDesc">GitHub 레포의 <code>/data</code> 폴더에서 엑셀 파일을 가져오고 있습니다</p>
+      </div>
+    </div>
+    <div class="file-badges" id="fileBadges"></div>
+  </div>
+</div>
+
+<!-- ========== ① KPI (주간 실적) ========== -->
+<div class="section" id="kpi">
+  <div class="section-head">
+    <div class="section-title"><span class="section-num">①</span> 주간 실적 · Marketing KPIs</div>
+    <div class="section-sub">Booking Date 기준 · 마케팅 귀속 성과만 집계</div>
+  </div>
+  <div class="kpi-grid" id="kpiGrid"></div>
+</div>
+
+<!-- ========== ② 매출 기여 ========== -->
+<div class="section" id="revenue">
+  <div class="section-head">
+    <div class="section-title"><span class="section-num">②</span> 매출 기여 분석 · Revenue Attribution</div>
+    <div class="section-sub">마케팅 활동이 만든 매출 vs 전체 매출</div>
+  </div>
+  <div class="split-2">
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">주간 마케팅 귀속 매출 추이 (최근 8주)</div>
+        <div class="ai-stamp">단위: ¥M</div>
+      </div>
+      <div class="card-body"><div class="chart-wrap"><canvas id="revTrendChart"></canvas></div></div>
+    </div>
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">매출 기여 소스별 비중</div>
+        <div class="ai-stamp">이번 주</div>
+      </div>
+      <div class="card-body"><div class="chart-wrap"><canvas id="revSourceChart"></canvas></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== ③ 채널 성과 ========== -->
+<div class="section" id="channel">
+  <div class="section-head">
+    <div class="section-title"><span class="section-num">③</span> 채널별 성과 · Channel Performance</div>
+    <div class="section-sub">광고·오가닉·인플루언서·제휴 통합</div>
+  </div>
+  <div class="card">
+    <div class="card-body no-pad">
+      <table class="dtable" id="channelTable">
+        <thead><tr>
+          <th>#</th><th>마케팅 채널</th><th>타입</th><th class="num">광고비</th><th class="num">노출</th>
+          <th class="num">클릭/참여</th><th class="num">전환(예약)</th><th class="num">귀속 매출</th><th class="num">ROAS</th><th class="num">WoW</th>
+        </tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ========== ④ 캠페인 ========== -->
+<div class="section" id="campaign">
+  <div class="section-head">
+    <div class="section-title"><span class="section-num">④</span> 진행 캠페인 · Campaign Pipeline</div>
+    <div class="section-sub">Live · Planned · Paused · Ended</div>
+  </div>
+  <div class="camp-grid" id="campaignGrid"></div>
+
+  <div class="section-head" style="margin-top: 28px;">
+    <div class="section-title" style="color:var(--accent-soft)">🤖 AI 캠페인 성과 해석 & 개선안</div>
+    <div class="section-sub">campaigns.xlsx의 ai_analysis 시트에서 불러옴</div>
+  </div>
+  <div class="ai-block">
+    <div class="ai-head">
+      <div class="ai-title"><span class="ai-icon">AI</span> Campaign Analysis</div>
+      <div class="ai-actions"><span class="ai-stamp" id="campAiStamp">—</span></div>
+    </div>
+    <div class="ai-content" id="campAiOut">
+      <div class="ai-placeholder">campaigns.xlsx의 <code>ai_analysis</code> 시트에 내용을 작성하면 여기에 표시됩니다. (Claude에게 데이터를 붙여넣고 받은 분석을 엑셀에 저장)</div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== ⑤ 콘텐츠 ========== -->
+<div class="section" id="content">
+  <div class="section-head">
+    <div class="section-title"><span class="section-num">⑤</span> 콘텐츠 인사이트 · Content Insights</div>
+    <div class="section-sub">Instagram · TikTok · Blog · YouTube Shorts · Xiaohongshu</div>
+  </div>
+  <div class="split-2">
+    <div class="card">
+      <div class="card-head"><div class="card-title">플랫폼별 Reach & Engagement</div><div class="ai-stamp">이번 주</div></div>
+      <div class="card-body"><div class="chart-wrap"><canvas id="contentChart"></canvas></div></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><div class="card-title">팔로워/구독자 순증</div><div class="ai-stamp">WoW</div></div>
+      <div class="card-body"><div class="chart-wrap"><canvas id="followerChart"></canvas></div></div>
+    </div>
+  </div>
+
+  <div class="post-grid" style="margin-top: 16px;">
+    <div class="post-col win">
+      <h4>✅ Top Winning Posts</h4>
+      <div id="winPosts"></div>
+    </div>
+    <div class="post-col loss">
+      <h4>⚠ Underperforming Posts</h4>
+      <div id="lossPosts"></div>
+    </div>
+  </div>
+
+  <div class="section-head" style="margin-top: 28px;">
+    <div class="section-title" style="color:var(--accent-soft)">🤖 AI 콘텐츠 인사이트</div>
+    <div class="section-sub">content.xlsx의 ai_insights 시트에서 불러옴</div>
+  </div>
+  <div class="ai-block">
+    <div class="ai-head">
+      <div class="ai-title"><span class="ai-icon">AI</span> Content Pattern Analysis</div>
+      <div class="ai-actions"><span class="ai-stamp" id="contAiStamp">—</span></div>
+    </div>
+    <div class="ai-content" id="contAiOut">
+      <div class="ai-placeholder">content.xlsx의 <code>ai_insights</code> 시트에 내용을 작성하면 여기에 표시됩니다.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== ⑥ OSP ========== -->
+<div class="section" id="osp">
+  <div class="section-head">
+    <div class="section-title"><span class="section-num">⑥</span> OSP 호텔별 성과 · Partnership Hotels</div>
+    <div class="section-sub">389% Growth Case Study 기반 호텔별 기여도</div>
+  </div>
+  <div class="card">
+    <div class="card-body no-pad">
+      <table class="dtable" id="ospTable">
+        <thead><tr>
+          <th>#</th><th>호텔</th><th>Market</th><th>캠페인 기간</th><th class="num">노출</th>
+          <th class="num">CTR</th><th class="num">직접 예약</th><th class="num">귀속 매출</th><th class="num">성장률</th>
+        </tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ========== ⑦ Issues ========== -->
+<div class="section" id="issues">
+  <div class="section-head">
+    <div class="section-title"><span class="section-num">⑦</span> 이슈 & 의사결정 요청</div>
+    <div class="section-sub">Team Input · 긴급도별 보고</div>
+  </div>
+  <div class="split-2">
+    <div class="card">
+      <div class="card-head"><div class="card-title">⚑ 이번 주 이슈</div><div class="ai-stamp">$500↑ 24h 보고 / $2,000↑ 즉시 보고</div></div>
+      <div class="card-body no-pad" id="issueList"></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><div class="card-title">📌 의사결정 요청</div><div class="ai-stamp">승인·전략·예산</div></div>
+      <div class="card-body no-pad" id="decisionList"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== ⑧ Brief ========== -->
+<div class="section" id="brief">
+  <div class="section-head">
+    <div class="section-title"><span class="section-num">⑧</span> Weekly Marketing Brief & Next Week Focus</div>
+    <div class="section-sub">AI가 작성한 주간 요약 및 다음 주 액션</div>
+  </div>
+
+  <div class="ai-block" style="margin-bottom: 16px;">
+    <div class="ai-head">
+      <div class="ai-title"><span class="ai-icon">AI</span> Weekly Brief · 3 min read</div>
+      <div class="ai-actions"><span class="ai-stamp" id="briefAiStamp">—</span></div>
+    </div>
+    <div class="ai-content" id="briefAiOut">
+      <div class="ai-placeholder">brief.xlsx의 <code>weekly_brief</code> 시트에 AI가 작성한 주간 요약을 저장하면 여기에 표시됩니다.</div>
+    </div>
+  </div>
+
+  <div class="ai-block">
+    <div class="ai-head">
+      <div class="ai-title"><span class="ai-icon">AI</span> Next Week Focus · 액션 아이템</div>
+      <div class="ai-actions"><span class="ai-stamp" id="nwAiStamp">—</span></div>
+    </div>
+    <div class="ai-content" id="nwAiOut">
+      <div class="ai-placeholder">brief.xlsx의 <code>next_week</code> 시트에 다음 주 액션을 저장하면 여기에 표시됩니다.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== FOOTER ========== -->
+<div class="footer">
+  <div>OhMyHotel Global Marketing Weekly Report © 2026 · Allen & Noelle Team · Aligned with CEO OKR v9</div>
+  <div class="footer-badge" id="footerBadge">v1.0 · GitHub Pages</div>
+</div>
+
+<!-- ========== HELP MODAL ========== -->
+<div class="modal-backdrop" id="helpModal" onclick="if(event.target===this)closeHelp()">
+  <div class="modal">
+    <div class="modal-head">
+      <div style="font-size:15px;font-weight:700;">📖 매주 업데이트 워크플로 — 5단계</div>
+      <button class="btn btn-ghost" onclick="closeHelp()">✕</button>
+    </div>
+    <div class="modal-body">
+
+      <h4>1단계 · 레포 클론 (처음 한 번만)</h4>
+      <pre>git clone https://github.com/bstars00-rgb/marketing.git
+cd marketing</pre>
+
+      <h4>2단계 · 엑셀 파일 수정</h4>
+      <p><code>/data</code> 폴더에 있는 엑셀 파일들을 매주 금요일까지 업데이트합니다. 파일명은 절대 바꾸지 마세요.</p>
+      <ul>
+        <li><code>data/meta.xlsx</code> — 기간·KPI 수치</li>
+        <li><code>data/channels.xlsx</code> — 채널별 광고 성과</li>
+        <li><code>data/campaigns.xlsx</code> — 진행 캠페인</li>
+        <li><code>data/content.xlsx</code> — 콘텐츠·플랫폼 인사이트</li>
+        <li><code>data/osp.xlsx</code> — OSP 호텔별 성과</li>
+        <li><code>data/issues.xlsx</code> — 이슈·의사결정 요청</li>
+        <li><code>data/brief.xlsx</code> — AI가 작성한 Brief·Next Week</li>
+      </ul>
+
+      <h4>3단계 · AI에게 분석 요청 (Claude 사용)</h4>
+      <p>엑셀 수치를 업데이트한 후, Claude에게 이번 주 파일들을 보여주면서 다음을 요청합니다:</p>
+      <ul>
+        <li>"Weekly Brief 작성해줘" → 결과를 <code>brief.xlsx</code>의 <code>weekly_brief</code> 시트에 붙여넣기</li>
+        <li>"캠페인 성과 분석해줘" → <code>campaigns.xlsx</code>의 <code>ai_analysis</code> 시트에 붙여넣기</li>
+        <li>"콘텐츠 패턴 분석해줘" → <code>content.xlsx</code>의 <code>ai_insights</code> 시트에 붙여넣기</li>
+        <li>"Next Week Focus 만들어줘" → <code>brief.xlsx</code>의 <code>next_week</code> 시트에 붙여넣기</li>
+      </ul>
+
+      <h4>4단계 · GitHub에 커밋 & 푸시</h4>
+      <pre>git add data/
+git commit -m "Weekly update: 2026-04-18"
+git push</pre>
+
+      <h4>5단계 · 자동 반영</h4>
+      <p>푸시 후 1~2분 뒤 <code>https://bstars00-rgb.github.io/marketing/</code>를 새로고침하면 자동 반영됩니다. 상단 [🔄 새로고침] 버튼을 누르면 캐시 무시하고 다시 가져옵니다.</p>
+
+      <h4>💡 중복 방지 원칙</h4>
+      <p style="color:var(--text-mute); font-size:12px;">세일즈 보고서는 <strong>"채널(OTA)이 가져온 전체 매출"</strong>을 봅니다. 마케팅 보고서는 <strong>"마케팅 활동이 만든 귀속 매출·ROAS·CAC"</strong>를 봅니다. 같은 매출을 두 번 집계하지 않습니다.</p>
+
+      <h4>⚡ 빠른 업데이트 (GitHub 웹에서 직접)</h4>
+      <p>클론/커밋이 어렵다면 GitHub 웹에서 직접 파일을 업로드할 수 있습니다:</p>
+      <ol>
+        <li><a href="https://github.com/bstars00-rgb/marketing/tree/main/data" target="_blank" style="color:var(--accent);">레포의 data 폴더</a> 접속</li>
+        <li>수정할 엑셀 파일 클릭 → 우측 상단 "..." → Delete → Commit</li>
+        <li>"Add file" → "Upload files" → 수정된 엑셀 끌어다 놓기 → Commit</li>
+      </ol>
+    </div>
+  </div>
+</div>
+
+<script>
+// ========== State ==========
+const DATA_FILES = [
+  'meta.xlsx', 'channels.xlsx', 'campaigns.xlsx',
+  'content.xlsx', 'osp.xlsx', 'issues.xlsx', 'brief.xlsx'
+];
+
+// Default empty state - everything will be filled by loaded data
+let DATA = {
+  meta: { period: "데이터 없음", generated: "—", kpi: {} },
+  revTrend: { weeks: [], total: [], attributed: [] },
+  revSource: [],
+  channels: [],
+  campaigns: [],
+  content: { platforms: { labels: [], reach: [], eng: [] }, followers: { labels: [], growth: [] }, winning: [], losing: [] },
+  osp: [],
+  issues: [],
+  decisions: [],
+  ai: { campaign: "", content: "", brief: "", nextweek: "" }
+};
+
+let charts = {};
+let fileStatus = {};
+
+// ========== Helpers ==========
+const fmt = {
+  yen: v => '¥' + Math.round(Number(v)||0).toLocaleString(),
+  num: v => (Math.round(Number(v)||0)).toLocaleString(),
+  dec: (v, d=1) => (Number(v)||0).toFixed(d),
+  pct: v => { const n = Number(v)||0; return (n>=0?'+':'') + n.toFixed(1) + '%'; }
+};
+const deltaCls = (v, inverse=false) => {
+  const n = Number(v); if (!n || isNaN(n)) return 'flat';
+  const isUp = inverse ? n < 0 : n > 0;
+  return isUp ? 'up' : 'down';
+};
+
+// ========== Load Excel Data ==========
+async function loadAllData() {
+  setStatus('loading', '⏳', '데이터 불러오는 중...', 'GitHub 레포의 /data 폴더에서 엑셀 파일을 가져오고 있습니다');
+  fileStatus = {};
+  const base = './data/';
+  const cacheBuster = '?t=' + Date.now();
+
+  const results = await Promise.allSettled(
+    DATA_FILES.map(async fname => {
+      const res = await fetch(base + fname + cacheBuster);
+      if (!res.ok) throw new Error(`${fname}: ${res.status}`);
+      const buf = await res.arrayBuffer();
+      const wb = XLSX.read(buf, { type: 'array' });
+      return { fname, wb };
+    })
+  );
+
+  let okCount = 0;
+  results.forEach((r, i) => {
+    const fname = DATA_FILES[i];
+    if (r.status === 'fulfilled') {
+      fileStatus[fname] = 'ok';
+      try {
+        parseWorkbook(fname, r.value.wb);
+        okCount++;
+      } catch (err) {
+        console.error('Parse error', fname, err);
+        fileStatus[fname] = 'err';
+      }
+    } else {
+      fileStatus[fname] = 'miss';
+      console.warn('File missing', fname, r.reason);
+    }
+  });
+
+  renderBadges();
+  if (okCount === 0) {
+    setStatus('error', '⚠', '데이터를 불러올 수 없습니다',
+              '/data 폴더에 엑셀 파일이 있는지 확인하세요. 로컬 file:// 실행 중이면 GitHub Pages URL로 접속해야 합니다.');
+  } else if (okCount < DATA_FILES.length) {
+    setStatus('loading', 'ℹ', `${okCount}/${DATA_FILES.length} 파일 로드됨`,
+              '일부 파일이 없거나 파싱 오류 — 아래 배지에서 확인하세요');
+  } else {
+    setStatus('ok', '✓', '모든 데이터 로드 완료',
+              `마지막 업데이트: ${new Date().toLocaleString('ko-KR')}`);
+  }
+
+  // Update hero meta
+  document.getElementById('periodLabel').textContent = DATA.meta.period || '—';
+  document.getElementById('genDate').textContent = DATA.meta.generated || '—';
+
+  renderAll();
+}
+
+function setStatus(cls, icon, title, desc) {
+  const box = document.getElementById('statusBox');
+  box.className = 'status-box ' + cls;
+  document.getElementById('statusIcon').textContent = icon;
+  document.getElementById('statusTitle').textContent = title;
+  document.getElementById('statusDesc').innerHTML = desc;
+}
+
+function renderBadges() {
+  const container = document.getElementById('fileBadges');
+  container.innerHTML = DATA_FILES.map(f => {
+    const s = fileStatus[f] || 'miss';
+    const cls = s === 'ok' ? 'ok' : s === 'miss' ? 'miss' : '';
+    const mark = s === 'ok' ? '✓' : s === 'miss' ? '✗' : '!';
+    return `<span class="file-badge ${cls}" title="${s}">${mark} ${f}</span>`;
+  }).join('');
+}
+
+// ========== Parsers ==========
+function sheetToRows(wb, sheetName) {
+  if (!wb.Sheets[sheetName]) return [];
+  const rows = XLSX.utils.sheet_to_json(wb.Sheets[sheetName], { defval: '' });
+  // Safety filter for any legacy note rows (guides now live in separate _guide sheets).
+  return rows.filter(r => {
+    const firstVal = Object.values(r)[0];
+    if (firstVal === undefined || firstVal === null || firstVal === '') return false;
+    const s = String(firstVal).trim();
+    // Skip rows starting with emoji markers used for guide text
+    if (s.startsWith('💡') || s.startsWith('📘') || s.startsWith('⚠️')) return false;
+    return true;
+  });
+}
+
+function parseWorkbook(fname, wb) {
+  if (fname === 'meta.xlsx') {
+    const rows = sheetToRows(wb, 'meta') .length ? sheetToRows(wb, 'meta') : sheetToRows(wb, wb.SheetNames[0]);
+    // Expect key-value rows
+    const m = {};
+    rows.forEach(r => { if (r.key) m[r.key] = r.value; });
+    DATA.meta.period = m.period || DATA.meta.period;
+    DATA.meta.generated = m.generated || DATA.meta.generated;
+
+    const kpiRows = sheetToRows(wb, 'kpi');
+    const kpi = {};
+    kpiRows.forEach(r => {
+      if (r.key) kpi[r.key] = {
+        label: r.label || r.key,
+        value: Number(r.value) || 0,
+        wow: Number(r.wow) || 0,
+        desc: r.desc || '',
+        unit: r.unit || '',
+        lowerBetter: String(r.lower_better||'').toLowerCase() === 'true'
+      };
+    });
+    if (Object.keys(kpi).length) DATA.meta.kpi = kpi;
+
+    // Revenue trend (8 weeks)
+    const trend = sheetToRows(wb, 'rev_trend');
+    if (trend.length) {
+      DATA.revTrend.weeks = trend.map(r => r.week);
+      DATA.revTrend.total = trend.map(r => Number(r.total) || 0);
+      DATA.revTrend.attributed = trend.map(r => Number(r.attributed) || 0);
+    }
+
+    // Revenue sources
+    const src = sheetToRows(wb, 'rev_source');
+    if (src.length) {
+      DATA.revSource = src.map(r => ({
+        name: r.name,
+        value: Number(r.value) || 0,
+        color: r.color || '#ff6b1a'
+      }));
+    }
+  }
+  else if (fname === 'channels.xlsx') {
+    const rows = sheetToRows(wb, wb.SheetNames[0]);
+    DATA.channels = rows.filter(r => r.name).map(r => ({
+      name: r.name,
+      type: r.type || 'Performance',
+      spend: Number(r.spend) || 0,
+      impr: Number(r.impr) || 0,
+      clicks: Number(r.clicks) || 0,
+      conv: Number(r.conv) || 0,
+      revenue: Number(r.revenue) || 0,
+      roas: r.roas === '' || r.roas === null || r.roas === undefined ? null : Number(r.roas),
+      wow: Number(r.wow) || 0
+    }));
+  }
+  else if (fname === 'campaigns.xlsx') {
+    const rows = sheetToRows(wb, 'campaigns').length ? sheetToRows(wb, 'campaigns') : sheetToRows(wb, wb.SheetNames[0]);
+    DATA.campaigns = rows.filter(r => r.name).map(r => ({
+      name: r.name,
+      status: String(r.status||'live').toLowerCase(),
+      market: r.market || '',
+      period: r.period || '',
+      desc: r.desc || '',
+      stats: [
+        { l: 'SPEND', v: r.spend ? '¥' + Number(r.spend).toLocaleString() : '—' },
+        { l: 'ROAS', v: r.roas ? Number(r.roas).toFixed(1) + 'x' : '—' },
+        { l: '예약', v: r.bookings !== '' && r.bookings !== undefined ? Number(r.bookings).toLocaleString() : '—' }
+      ]
+    }));
+    // AI analysis text
+    const aiRows = sheetToRows(wb, 'ai_analysis');
+    if (aiRows.length) DATA.ai.campaign = aiRows.map(r => r.content || '').filter(Boolean).join('\n\n');
+  }
+  else if (fname === 'content.xlsx') {
+    const plats = sheetToRows(wb, 'platforms');
+    if (plats.length) {
+      DATA.content.platforms = {
+        labels: plats.map(r => r.platform),
+        reach: plats.map(r => Number(r.reach) || 0),
+        eng: plats.map(r => Number(r.engagement) || 0)
+      };
+      DATA.content.followers = {
+        labels: plats.map(r => r.platform),
+        growth: plats.map(r => Number(r.growth) || 0)
+      };
+    }
+    const posts = sheetToRows(wb, 'posts');
+    if (posts.length) {
+      DATA.content.winning = posts.filter(r => String(r.type).toLowerCase() === 'winning').map(r => ({
+        title: r.title, platform: r.platform, metric: r.metric, value: r.value, type: 'win'
+      }));
+      DATA.content.losing = posts.filter(r => String(r.type).toLowerCase() === 'losing').map(r => ({
+        title: r.title, platform: r.platform, metric: r.metric, value: r.value, type: 'loss'
+      }));
+    }
+    const aiRows = sheetToRows(wb, 'ai_insights');
+    if (aiRows.length) DATA.ai.content = aiRows.map(r => r.content || '').filter(Boolean).join('\n\n');
+  }
+  else if (fname === 'osp.xlsx') {
+    const rows = sheetToRows(wb, wb.SheetNames[0]);
+    DATA.osp = rows.filter(r => r.name).map(r => ({
+      name: r.name,
+      market: r.market || '',
+      period: r.period || '',
+      impr: Number(r.impr) || 0,
+      ctr: Number(r.ctr) || 0,
+      bookings: Number(r.bookings) || 0,
+      revenue: Number(r.revenue) || 0,
+      growth: r.growth || '+0%'
+    }));
+  }
+  else if (fname === 'issues.xlsx') {
+    const rows = sheetToRows(wb, wb.SheetNames[0]);
+    DATA.issues = [];
+    DATA.decisions = [];
+    rows.forEach(r => {
+      if (!r.content) return;
+      const obj = {
+        priority: String(r.priority || 'normal').toLowerCase(),
+        type: r.type || '',
+        content: r.content,
+        owner: r.owner || '',
+        due: r.due || '',
+        urgency: String(r.urgency || r.priority || 'normal').toLowerCase()
+      };
+      const kind = String(r.kind || 'issue').toLowerCase();
+      if (kind === 'decision') DATA.decisions.push(obj);
+      else DATA.issues.push(obj);
+    });
+  }
+  else if (fname === 'brief.xlsx') {
+    const wb_ = wb;
+    const brief = sheetToRows(wb_, 'weekly_brief');
+    const next = sheetToRows(wb_, 'next_week');
+    if (brief.length) DATA.ai.brief = brief.map(r => r.content || '').filter(Boolean).join('\n\n');
+    if (next.length) DATA.ai.nextweek = next.map(r => r.content || '').filter(Boolean).join('\n\n');
+  }
+}
+
+// ========== Render: KPI ==========
+function renderKPI() {
+  const k = DATA.meta.kpi;
+  const order = [
+    { key: 'attributed_revenue', cls: '' },
+    { key: 'roas', cls: 'kpi-green' },
+    { key: 'attributed_bookings', cls: 'kpi-blue' },
+    { key: 'cac', cls: 'kpi-yellow' },
+    { key: 'marketing_ratio', cls: 'kpi-purple' }
+  ];
+  const grid = document.getElementById('kpiGrid');
+  if (!Object.keys(k).length) {
+    grid.innerHTML = '<div class="empty-state" style="grid-column:1/-1;">meta.xlsx의 kpi 시트가 비어있습니다</div>';
+    return;
+  }
+  grid.innerHTML = order.map(c => {
+    const d = k[c.key];
+    if (!d) return '';
+    let value;
+    if (d.unit === '¥' || d.unit === 'JPY') value = fmt.yen(d.value);
+    else if (d.unit === 'x') value = fmt.dec(d.value) + 'x';
+    else if (d.unit === '%') value = fmt.dec(d.value) + '%';
+    else value = fmt.num(d.value);
+    return `
+      <div class="kpi-card ${c.cls}">
+        <div class="kpi-label">${d.label}<span class="tag">WoW</span></div>
+        <div class="kpi-value">${value}</div>
+        <div class="kpi-meta">
+          <span class="delta ${deltaCls(d.wow, d.lowerBetter)}">${fmt.pct(d.wow)}</span>
+          <span>${d.desc}</span>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+// ========== Render: Revenue Charts ==========
+function renderRevCharts() {
+  if (charts.rev) charts.rev.destroy();
+  if (charts.revSource) charts.revSource.destroy();
+
+  if (DATA.revTrend.weeks.length) {
+    charts.rev = new Chart(document.getElementById('revTrendChart'), {
+      type: 'line',
+      data: {
+        labels: DATA.revTrend.weeks,
+        datasets: [
+          { label: '전체 매출', data: DATA.revTrend.total, borderColor:'#5a6378', backgroundColor:'transparent', borderWidth:2, tension:0.35, borderDash:[4,4], pointRadius:3 },
+          { label: '마케팅 귀속 매출', data: DATA.revTrend.attributed, borderColor:'#ff6b1a', backgroundColor:'rgba(255,107,26,0.12)', borderWidth:2.5, tension:0.35, fill:true, pointRadius:3, pointBackgroundColor:'#ff6b1a' }
+        ]
+      },
+      options: chartOpts({unit:'M', legend:true})
+    });
+  }
+
+  if (DATA.revSource.length) {
+    charts.revSource = new Chart(document.getElementById('revSourceChart'), {
+      type: 'doughnut',
+      data: {
+        labels: DATA.revSource.map(s=>s.name),
+        datasets: [{
+          data: DATA.revSource.map(s=>s.value),
+          backgroundColor: DATA.revSource.map(s=>s.color),
+          borderColor: '#151924', borderWidth: 2
+        }]
+      },
+      options: {
+        maintainAspectRatio: false, responsive: true, cutout: '62%',
+        plugins: {
+          legend: { position:'right', labels: { color:'#8b93a7', font:{size:11, family:'Pretendard'}, padding:10, boxWidth:12 } },
+          tooltip: { callbacks: { label: c => c.label + ': ¥' + c.parsed.toLocaleString() } }
+        }
+      }
+    });
+  }
+}
+
+function chartOpts({unit, legend=false}={}) {
+  return {
+    maintainAspectRatio: false, responsive: true,
+    plugins: {
+      legend: { display: legend, position:'top', align:'end', labels:{color:'#8b93a7', font:{size:11, family:'Pretendard'}, padding:10, boxWidth:10} },
+      tooltip: { backgroundColor:'#151924', titleColor:'#e7ebf5', bodyColor:'#8b93a7', borderColor:'#252c3d', borderWidth:1, padding:10,
+        callbacks: { label: c => c.dataset.label + ': ' + (unit==='M' ? '¥'+c.parsed.y.toFixed(1)+'M' : c.parsed.y.toLocaleString()) } }
+    },
+    scales: {
+      x: { grid: { color:'#1d2434', drawBorder:false }, ticks: { color:'#5a6378', font:{size:10, family:'JetBrains Mono'} } },
+      y: { grid: { color:'#1d2434', drawBorder:false }, ticks: { color:'#5a6378', font:{size:10, family:'JetBrains Mono'},
+            callback: v => unit==='M' ? '¥'+v+'M' : v.toLocaleString() } }
+    }
+  };
+}
+
+// ========== Render: Channels ==========
+function renderChannels() {
+  const tbody = document.querySelector('#channelTable tbody');
+  if (!DATA.channels.length) {
+    tbody.innerHTML = '<tr><td colspan="10" class="empty-state">channels.xlsx가 비어있거나 로드되지 않았습니다</td></tr>';
+    return;
+  }
+  tbody.innerHTML = DATA.channels.map((c,i) => `
+    <tr>
+      <td class="rank">${i+1}</td>
+      <td class="ch-name">${c.name}</td>
+      <td><span class="status-pill ${typePill(c.type)}">${c.type}</span></td>
+      <td class="num">${c.spend ? fmt.yen(c.spend) : '—'}</td>
+      <td class="num">${fmt.num(c.impr)}</td>
+      <td class="num">${fmt.num(c.clicks)}</td>
+      <td class="num">${fmt.num(c.conv)}</td>
+      <td class="num">${fmt.yen(c.revenue)}</td>
+      <td class="num">${c.roas !== null ? fmt.dec(c.roas) + 'x' : '—'}</td>
+      <td class="num"><span class="delta ${deltaCls(c.wow)}">${fmt.pct(c.wow)}</span></td>
+    </tr>
+  `).join('');
+}
+function typePill(t) {
+  const tt = String(t).toLowerCase();
+  if (tt==='performance') return 'status-live';
+  if (tt==='influencer') return 'status-plan';
+  if (tt==='organic') return 'status-ended';
+  if (tt==='partnership') return 'status-paused';
+  return 'status-ended';
+}
+
+// ========== Render: Campaigns ==========
+function renderCampaigns() {
+  const grid = document.getElementById('campaignGrid');
+  if (!DATA.campaigns.length) {
+    grid.innerHTML = '<div class="empty-state" style="grid-column:1/-1;">campaigns.xlsx가 비어있거나 로드되지 않았습니다</div>';
+  } else {
+    grid.innerHTML = DATA.campaigns.map(c => `
+      <div class="camp-card">
+        <div class="camp-head">
+          <div class="camp-name">${c.name}</div>
+          <div class="status-pill status-${c.status}">${c.status.toUpperCase()}</div>
+        </div>
+        <div class="camp-body">
+          <div style="font-size:10.5px;color:var(--text-dim);margin-bottom:4px;font-family:'JetBrains Mono',monospace;">${c.market} · ${c.period}</div>
+          ${c.desc}
+        </div>
+        <div class="camp-stats">
+          ${c.stats.map(s => `<div><div class="cs-label">${s.l}</div><div class="cs-value">${s.v}</div></div>`).join('')}
+        </div>
+      </div>
+    `).join('');
+  }
+  renderAIBlock('campAiOut', 'campAiStamp', DATA.ai.campaign,
+    'campaigns.xlsx의 <code>ai_analysis</code> 시트에 내용을 작성하면 여기에 표시됩니다.');
+}
+
+// ========== Render: Content ==========
+function renderContent() {
+  if (charts.content) charts.content.destroy();
+  if (charts.follower) charts.follower.destroy();
+
+  if (DATA.content.platforms.labels.length) {
+    charts.content = new Chart(document.getElementById('contentChart'), {
+      type: 'bar',
+      data: {
+        labels: DATA.content.platforms.labels,
+        datasets: [
+          { label:'Reach', data: DATA.content.platforms.reach, backgroundColor:'rgba(74,163,255,0.75)', borderRadius:4 },
+          { label:'Engagement', data: DATA.content.platforms.eng, backgroundColor:'rgba(255,107,26,0.85)', borderRadius:4 }
+        ]
+      },
+      options: chartOpts({legend:true})
+    });
+  }
+
+  if (DATA.content.followers.labels.length) {
+    charts.follower = new Chart(document.getElementById('followerChart'), {
+      type: 'bar',
+      data: {
+        labels: DATA.content.followers.labels,
+        datasets: [{ label:'팔로워 순증', data: DATA.content.followers.growth,
+          backgroundColor: DATA.content.followers.growth.map(v => v>=0 ? 'rgba(61,220,151,0.8)' : 'rgba(255,90,107,0.8)'),
+          borderRadius: 4 }]
+      },
+      options: chartOpts({legend:false})
+    });
+  }
+
+  const wp = document.getElementById('winPosts');
+  const lp = document.getElementById('lossPosts');
+  wp.innerHTML = DATA.content.winning.length ? DATA.content.winning.map(p => `
+    <div class="post-item">
+      <div class="pm"><span class="pt">${p.title}</span><span class="pv win">${p.value}</span></div>
+      <div class="pp">${p.platform} · ${p.metric}</div>
+    </div>`).join('') : '<div class="empty-state">데이터 없음</div>';
+  lp.innerHTML = DATA.content.losing.length ? DATA.content.losing.map(p => `
+    <div class="post-item">
+      <div class="pm"><span class="pt">${p.title}</span><span class="pv loss">${p.value}</span></div>
+      <div class="pp">${p.platform} · ${p.metric}</div>
+    </div>`).join('') : '<div class="empty-state">데이터 없음</div>';
+
+  renderAIBlock('contAiOut', 'contAiStamp', DATA.ai.content,
+    'content.xlsx의 <code>ai_insights</code> 시트에 내용을 작성하면 여기에 표시됩니다.');
+}
+
+// ========== Render: OSP ==========
+function renderOSP() {
+  const tbody = document.querySelector('#ospTable tbody');
+  if (!DATA.osp.length) {
+    tbody.innerHTML = '<tr><td colspan="9" class="empty-state">osp.xlsx가 비어있거나 로드되지 않았습니다</td></tr>';
+    return;
+  }
+  tbody.innerHTML = DATA.osp.map((o,i) => {
+    const g = String(o.growth); const isPos = g.startsWith('+');
+    return `
+    <tr>
+      <td class="rank">${i+1}</td>
+      <td class="ch-name">${o.name}</td>
+      <td><span style="font-size:11px;color:var(--text-mute);">${o.market}</span></td>
+      <td style="font-size:11px;color:var(--text-mute);font-family:'JetBrains Mono',monospace;">${o.period}</td>
+      <td class="num">${fmt.num(o.impr)}</td>
+      <td class="num">${fmt.dec(o.ctr)}%</td>
+      <td class="num">${fmt.num(o.bookings)}</td>
+      <td class="num">${fmt.yen(o.revenue)}</td>
+      <td class="num"><span class="delta ${isPos?'up':'down'}">${g}</span></td>
+    </tr>`;
+  }).join('');
+}
+
+// ========== Render: Issues ==========
+function renderIssues() {
+  const iList = document.getElementById('issueList');
+  const dList = document.getElementById('decisionList');
+
+  iList.innerHTML = DATA.issues.length ? DATA.issues.map(i => `
+    <div class="issue-row">
+      <div class="t t-${i.priority==='urgent'?'urgent':i.priority==='normal'?'normal':'low'}">${i.priority.toUpperCase()}</div>
+      <div>${i.content}</div>
+      <div style="font-size:11px;color:var(--text-mute);">${i.owner}</div>
+      <div style="font-size:11px;color:var(--text-mute);font-family:'JetBrains Mono',monospace;text-align:right;">${i.due}</div>
+    </div>`).join('') : '<div class="empty-state">이번 주 이슈 없음 ✓</div>';
+
+  dList.innerHTML = DATA.decisions.length ? DATA.decisions.map(d => `
+    <div class="issue-row">
+      <div class="t t-${d.urgency==='urgent'?'urgent':'normal'}">${(d.type||'DECISION').toUpperCase()}</div>
+      <div>${d.content}</div>
+      <div style="font-size:11px;color:var(--text-mute);">${d.owner}</div>
+      <div style="font-size:11px;color:var(--text-mute);font-family:'JetBrains Mono',monospace;text-align:right;">${d.urgency}</div>
+    </div>`).join('') : '<div class="empty-state">요청 사항 없음</div>';
+}
+
+// ========== AI Block Rendering ==========
+function renderAIBlock(outId, stampId, text, placeholder) {
+  const out = document.getElementById(outId);
+  const stamp = document.getElementById(stampId);
+  if (text && text.trim()) {
+    out.innerHTML = mdToHtml(text);
+    stamp.textContent = '✓ 업데이트됨';
+    stamp.style.color = 'var(--green)';
+  } else {
+    out.innerHTML = `<div class="ai-placeholder">${placeholder}</div>`;
+    stamp.textContent = '미작성';
+    stamp.style.color = '';
+  }
+}
+
+function renderBrief() {
+  renderAIBlock('briefAiOut', 'briefAiStamp', DATA.ai.brief,
+    'brief.xlsx의 <code>weekly_brief</code> 시트에 AI가 작성한 주간 요약을 저장하면 여기에 표시됩니다.');
+  renderAIBlock('nwAiOut', 'nwAiStamp', DATA.ai.nextweek,
+    'brief.xlsx의 <code>next_week</code> 시트에 다음 주 액션을 저장하면 여기에 표시됩니다.');
+}
+
+// ========== Minimal Markdown to HTML ==========
+function mdToHtml(md) {
+  let h = String(md).trim();
+  // Tables
+  h = h.replace(/(\|[^\n]+\|\n\|[-:\s|]+\|\n(?:\|[^\n]+\|\n?)+)/g, (m) => {
+    const rows = m.trim().split('\n');
+    const headers = rows[0].split('|').slice(1,-1).map(s=>s.trim());
+    const bodyRows = rows.slice(2);
+    let t = '<table class="dtable" style="margin: 8px 0;"><thead><tr>';
+    headers.forEach(hh => t += `<th>${hh}</th>`);
+    t += '</tr></thead><tbody>';
+    bodyRows.forEach(r => {
+      const cells = r.split('|').slice(1,-1).map(s=>s.trim());
+      t += '<tr>' + cells.map(c => `<td style="font-size:12px;">${c}</td>`).join('') + '</tr>';
+    });
+    t += '</tbody></table>';
+    return t;
+  });
+  // Headers
+  h = h.replace(/^#{3,}\s+(.+)$/gm, '<h4>$1</h4>');
+  h = h.replace(/^\*\*(.+?)\*\*\s*$/gm, '<h4>$1</h4>');
+  // Bold inline
+  h = h.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+  // Lists
+  h = h.replace(/((?:^[-*]\s+.+\n?)+)/gm, (m) => {
+    const items = m.trim().split('\n').map(l => l.replace(/^[-*]\s+/, '').trim());
+    return '<ul>' + items.map(i => `<li>${i}</li>`).join('') + '</ul>';
+  });
+  // Paragraphs
+  h = h.split(/\n\n+/).map(p => {
+    p = p.trim();
+    if (!p) return '';
+    if (p.match(/^<(h\d|ul|table|p)/)) return p;
+    return '<p>' + p.replace(/\n/g, '<br/>') + '</p>';
+  }).join('\n');
+  return h;
+}
+
+// ========== Render All ==========
+function renderAll() {
+  renderKPI();
+  renderRevCharts();
+  renderChannels();
+  renderCampaigns();
+  renderContent();
+  renderOSP();
+  renderIssues();
+  renderBrief();
+}
+
+// ========== Actions ==========
+async function reloadData() {
+  const btn = document.getElementById('reloadBtn');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spin"></span> 로딩...';
+  await loadAllData();
+  btn.disabled = false;
+  btn.innerHTML = '🔄 새로고침';
+}
+
+function scrollTo0(evt, id) {
+  document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+  if (evt && evt.target) evt.target.classList.add('active');
+  const el = document.getElementById(id);
+  if (el) el.scrollIntoView({ behavior:'smooth', block:'start' });
+}
+function openHelp() { document.getElementById('helpModal').classList.add('open'); }
+function closeHelp() { document.getElementById('helpModal').classList.remove('open'); }
+
+document.querySelectorAll('.lang-toggle button').forEach(b => b.addEventListener('click', e => {
+  document.querySelectorAll('.lang-toggle button').forEach(x=>x.classList.remove('active'));
+  e.target.classList.add('active');
+}));
+
+// ========== Init ==========
+loadAllData();
+</script>
+</body>
+</html>
